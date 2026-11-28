@@ -16,6 +16,7 @@ const router = require("./src/routes/router");
 const indexRouter = require("./src/routes/index");
 const servidorRouter = require("./src/routes/servidor");
 
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, "public")));
