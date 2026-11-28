@@ -8,17 +8,7 @@ const { S3Client, GetObjectCommand } = require("@aws-sdk/client-s3");
 
 // Configura o cliente S3 usando variáveis de ambiente. Suporta AWS_SESSION_TOKEN (Lab).
 const s3Client = new S3Client({
-  region: process.env.AWS_REGION,
-  credentials: process.env.AWS_SESSION_TOKEN
-    ? {
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-        sessionToken: process.env.AWS_SESSION_TOKEN,
-      }
-    : {
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-      },
+  region: 'us-east-1', // região padrão; pode ser alterada conforme necessidade
 });
 
 // Converte stream retornado por GetObjectCommand em string.
@@ -94,12 +84,27 @@ async function obterSaude(req, res) {
       return res.status(500).json({ message: "Erro ao buscar dados no S3." });
     }
 
-    // Minimal normalization: garante as chaves que o front espera
+    // indice.json já vem pronto da ETL: devolver cru (preserva gerado_em e regioes).
+    const isIndice =
+      region === "indice" ||
+      fileParam === "indice.json" ||
+      (json && Array.isArray(json.regioes));
+    if (isIndice) {
+      return res.status(200).json(json);
+    }
+
+    // Painel: normalizar garantindo as chaves que o front espera e preservando metadados.
     const normalized = {
+      regiao: json.regiao ?? { slug: region ?? "todas", nome: "Todas as regiões" },
+      gerado_em: json.gerado_em ?? null,
+      dados_defasados: json.dados_defasados ?? false,
       kpis: json.kpis ?? {},
       grafico_horas: json.grafico_horas ?? {},
-      servidores: json.servidores ?? json.servers ?? [],
-      indice: json.indice ?? {},
+      servidores: Array.isArray(json.servidores)
+        ? json.servidores
+        : Array.isArray(json.servers)
+          ? json.servers
+          : [],
     };
 
     return res.status(200).json(normalized);

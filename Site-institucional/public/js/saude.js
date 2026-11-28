@@ -10,6 +10,8 @@ document.addEventListener("DOMContentLoaded", () => {
     donutChart: null,
     lineChart: null,
     pollId: null,
+    indiceGeradoEm: null,
+    painel: null,
   };
 
   function getCssVar(name) {
@@ -50,7 +52,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (res.status === 401) { window.location.href = "/pages/login.html"; return []; }
       if (!res.ok) throw new Error(`status ${res.status}`);
       const json = await res.json();
-      return json.regioes || [];
+      const regioes = Array.isArray(json?.regioes)
+        ? json.regioes
+        : Array.isArray(json?.indice?.regioes)
+          ? json.indice.regioes
+          : [];
+      state.indiceGeradoEm = json?.gerado_em ?? json?.indice?.gerado_em ?? null;
+      return regioes;
     } catch (err) {
       console.warn("Erro ao carregar regioes:", err);
       return [];
@@ -228,6 +236,23 @@ document.addEventListener("DOMContentLoaded", () => {
     if (countEl) countEl.textContent = String(arr.length);
   }
 
+  function updatePanelMetadata() {
+    const updatedEl = document.getElementById("saude-atualizado");
+    const staleEl = document.getElementById("saude-stale-banner");
+    const geradoEm = state.painel?.geradoEm ?? state.indiceGeradoEm ?? null;
+
+    if (updatedEl) {
+      if (!geradoEm || Number.isNaN(new Date(geradoEm).getTime())) {
+        updatedEl.textContent = "—";
+      } else {
+        const diffMs = Date.now() - new Date(geradoEm).getTime();
+        const mins = Math.max(0, Math.floor(diffMs / 60000));
+        updatedEl.textContent = `Atualizado há ${mins} min`;
+      }
+    }
+    if (staleEl) staleEl.hidden = !state.painel?.dadosDefasados;
+  }
+
   function applyFiltersAndRender() {
     const search = (document.querySelector("[data-sv-search]")?.value || "").trim().toLowerCase();
     const statusFilter = (document.getElementById("servers-filter")?.value || "").trim().toUpperCase();
@@ -274,6 +299,8 @@ document.addEventListener("DOMContentLoaded", () => {
       state.currentRegion = "todas";
     }
 
+    updatePanelMetadata();
+
     async function loadRegion(slug) {
       try {
         const data = await fetchRegionData(slug);
@@ -281,6 +308,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (donutEl && window.Chart) createDonut(donutEl.getContext("2d"), data.kpis || {});
         if (lineEl && window.Chart) createLine(lineEl.getContext("2d"), data.grafico_horas?.horas ?? [], data.grafico_horas?.saude_percents ?? []);
         if (data.kpis) populateKpis(data);
+        state.painel = {
+          regiao: data.regiao ?? null,
+          geradoEm: data.gerado_em ?? null,
+          dadosDefasados: Boolean(data.dados_defasados),
+        };
+        updatePanelMetadata();
         const servers = Array.isArray(data.servidores) ? data.servidores : (Array.isArray(data.servers) ? data.servers : []);
         state.serversRaw = servers;
         applyFiltersAndRender();
@@ -288,11 +321,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (String(err.message).includes("NotFound")) {
           state.serversRaw = [];
           populateServers([]);
+          if (window.toast) window.toast({ variant: "info", message: "Sem dados para esta região." });
         } else if (String(err.message).includes("Forbidden")) {
-          if (window.toast) window.toast("Acesso negado à empresa solicitada.", "error");
+          if (window.toast) window.toast({ variant: "destructive", message: "Acesso negado à empresa solicitada." });
         } else {
           console.error("Erro ao carregar região:", err);
-          if (window.toast) window.toast("Erro ao carregar dados. Tente novamente.", "error");
+          if (window.toast) window.toast({ variant: "destructive", message: "Erro ao carregar dados. Tente novamente." });
         }
       }
     }

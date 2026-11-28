@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="shortcut icon" href="favicon.svg" type="image/x-icon" />
     <link rel="shortcut icon" href="favicon.svg" type="image/x-icon" />
-    <title>RoadVizor | Relatórios</title>
+    <title>RoadVizor | Saúde</title>
             
     <!-- CSS Styles -->
     <link rel="stylesheet" href="../../css/output.css" />
@@ -27,8 +27,11 @@
            <div>
              <h1 class="text-2xl font-semibold">Saúde da infraestrutura</h1>
              <p class="text-sm text-muted">Visão geral do estado dos servidores e recursos</p>
+             <span id="saude-atualizado" class="text-sm text-muted">—</span>
            </div>
             <div class="flex items-center gap-3">
+              <label class="sr-only" for="sv-search">Pesquisar</label>
+              <input id="sv-search" data-sv-search class="w-full md:w-64 px-3 py-2 border rounded-md text-sm focus:outline-none" placeholder="Pesquisar servidor..." />
               <select id="saude-region" class="px-3 py-2 border rounded-md text-sm bg-surface">
                 <option value="todas">Carregando regiões...</option>
               </select>
@@ -36,6 +39,9 @@
                 <i class="ph ph-arrows-clockwise"></i>
               </button>
             </div>
+         </div>
+         <div id="saude-stale-banner" class="mb-4 text-sm text-warning-foreground" hidden>
+           Dados defasados: o pipeline não produziu leituras recentes.
          </div>
 
          <!-- Top panels: donut + evolução + KPIs -->

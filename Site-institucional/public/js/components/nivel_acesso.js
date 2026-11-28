@@ -54,11 +54,11 @@ let niveis = {
     2: {
         "dash": [
             {
-                "id":"RoadVizor | Relatórios",
-                "title":"Relatórios",
+                "id":"RoadVizor | Saúde",
+                "title":"Saúde",
                 "url":"./saude.html",
-                "icon":"ph ph-files text-2xl"
-            },
+                "icon":"ph ph-chart-line text-2xl"
+            }
         ],
     },
 }
