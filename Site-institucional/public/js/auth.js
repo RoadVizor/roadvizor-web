@@ -27,17 +27,17 @@ async function entrar(event) {
 
     storage.set("usuario", data.usuario);
     toast({
-      title: "Login Efetuado!",
+      title: data.message,
       message: "Redirecionando...",
       variant: "success",
     });
 
-    let page = niveis[data.usuario.nivel_acesso].dash[0].url;
+    const dashUrl = niveis?.[data.usuario.nivel_acesso]?.dash?.[0]?.url || "./home.html";
 
     // redireciona usuário após 1s
     new Promise((resolve) => {
       setTimeout(() => {
-        window.location = `../pages/dashboard/${page}`;
+        window.location = `../pages/dashboard/${dashUrl}`;
         resolve();
       }, 1000);
     });
@@ -129,22 +129,23 @@ async function cadastrarEmpresa(event) {
   }
 }
 
-function autenticarPagina(page) {
+async function autenticarPagina(page) {
   if (page == 0) {
-    if (!document.cookie) {
-      return;
-    }
+    return;
+  }
 
-    let page = niveis[storage.get("usuario").nivel_acesso].dash[0].url;
+  try {
+    const response = await fetch("/api/usuarios/", {
+      method: "GET",
+      credentials: "same-origin"
+    });
 
-    sessionStorage.setItem("showmsg", 2);
-    window.location.href = `/pages/dashboard/${page}`;
-  } else {
-    if (document.cookie) {
-      return;
+    if (!response.ok) {
+      sessionStorage.setItem("showmsg", 1);
+      window.location.href = "/pages/login.html";
     }
-    sessionStorage.setItem("showmsg", 1);
+  } catch (error) {
+    console.error("Erro ao verificar autenticação:", error);
     window.location.href = "/pages/login.html";
   }
 }
-

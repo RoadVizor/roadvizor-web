@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" href="favicon.svg" type="image/x-icon" />
+    <title>RoadVizor | FlowPredict</title>
+
+    <!-- CSS Styles -->
+    <link rel="stylesheet" href="../../css/output.css" />
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- ChartJS para o gráfico -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!--
+        Estilos dos elementos novos desta página. Ficam em CSS puro (e não em classes
+        Tailwind) para funcionar mesmo sem recompilar o output.css.
+    -->
+    <style>
+        .btn-comp {
+            padding: .4rem .5rem;
+            border-radius: .5rem;
+            font-size: .8rem;
+            cursor: pointer;
+            border: 1px solid rgba(148, 163, 184, .25);
+            color: #94a3b8;
+            transition: .15s;
+        }
+
+        .btn-comp:hover {
+            border-color: rgba(74, 222, 128, .4);
+        }
+
+        .btn-comp.comp-ativo {
+            border-color: rgba(16, 185, 129, .6);
+            color: #34d399;
+            background: rgba(16, 185, 129, .1);
+        }
+
+        .rank-item {
+            border: 1px solid rgba(148, 163, 184, .2);
+            cursor: pointer;
+            transition: .15s;
+        }
+
+        .rank-item:hover {
+            border-color: rgba(74, 222, 128, .4);
+        }
+
+        .rank-item.rank-ativo {
+            border-color: rgba(16, 185, 129, .6);
+        }
+
+        .badge {
+            flex-shrink: 0;
+            font-size: .75rem;
+            font-weight: 500;
+            padding: .25rem .625rem;
+            border-radius: 9999px;
+            border: 1px solid;
+        }
+
+        .badge-critico {
+            border-color: rgba(239, 68, 68, .5);
+            color: #f87171;
+            background: rgba(239, 68, 68, .1);
+        }
+
+        .badge-alto {
+            border-color: rgba(245, 158, 11, .5);
+            color: #fbbf24;
+            background: rgba(245, 158, 11, .1);
+        }
+
+        .badge-medio {
+            border-color: rgba(234, 179, 8, .5);
+            color: #facc15;
+            background: rgba(234, 179, 8, .1);
+        }
+
+        .badge-baixo {
+            border-color: rgba(16, 185, 129, .5);
+            color: #34d399;
+            background: rgba(16, 185, 129, .1);
+        }
+
+        /* Aviso de erro/carregamento no topo da página */
+        .aviso-pagina {
+            margin-top: .75rem;
+            padding: .75rem 1rem;
+            border-radius: .5rem;
+            font-size: .875rem;
+            border: 1px solid rgba(245, 158, 11, .5);
+            color: #fbbf24;
+            background: rgba(245, 158, 11, .1);
+        }
+
+        /* Mensagem exibida sobre o gráfico quando não há previsão para mostrar */
+        .aviso-grafico {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1rem;
+            font-size: .875rem;
+            color: #94a3b8;
+        }
+
+        .aviso-grafico[hidden],
+        .aviso-pagina[hidden] {
+            display: none;
+        }
+
+        /* Linha de métricas do modelo abaixo do gráfico */
+        .detalhe-modelo {
+            margin-top: .75rem;
+            font-size: .75rem;
+            color: #cbd5e1;
+        }
+
+        .nota-modelo {
+            margin-top: .25rem;
+            font-size: .7rem;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body class="flex flex-row items-start min-h-dvh">
+
+    <!-- Sidebar -->
+    <div id="sidebar_container" class="shrink-0 sticky top-0 h-dvh"></div>
+
+    <main class="flex-1 min-w-0 p-6 pt-16 md:pt-6 lg:p-8">
+
+        <!-- Título -->
+        <div class="w-full h-auto p-2 rounded-lg shadow-md">
+            <h2 class="text-2xl font-bold text-shadow-white">FlowPredict - Analise preditiva</h2>
+            <p>Quais servidores vão estourar o limite, em qual componente e em quanto tempo.</p>
+            <div id="aviso_pagina" class="aviso-pagina" role="alert" hidden></div>
+        </div>
+
+        <!-- 1) KPIs principais -->
+        <div class="w-full h-auto p-2 sm:p-4 flex flex-wrap items-center gap-4">
+
+            <div
+                class="w-56 h-26 px-4 py-3 rounded-xl bg-surface border border-disabled/20 hover:border-accent/40 duration-150 flex flex-col justify-between shadow-md">
+                <h2 class="text-sm text-shadow-disabled">Servidores com Risco Previsto</h2>
+                <h1 id="kpi_em_risco" class="text-2xl font-bold text-white">—</h1>
+                <p class="text-xs text-shadow-disabled">servidores que exigem atenção</p>
+            </div>
+
+            <!-- Destaque em vermelho -->
+            <div
+                class="w-56 h-26 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/50 hover:border-red-500/70 duration-150 flex flex-col justify-between shadow-md">
+                <h2 class="text-sm text-shadow-disabled">Menor tempo até estourar</h2>
+                <h1 id="kpi_menor_tempo" class="text-2xl font-bold text-red-400">—</h1>
+                <p id="detalhe_menor_tempo" class="text-xs text-shadow-disabled">—</p>
+            </div>
+
+            <!-- KPI menor, encostado na direita -->
+            <div
+                class="w-48 h-20 px-3.5 py-2.5 ml-auto rounded-xl bg-surface border border-disabled/20 hover:border-accent/40 duration-150 flex flex-col justify-between shadow-md">
+                <h2 class="text-xs text-shadow-disabled">Dados atualizados</h2>
+                <h1 id="kpi_ultima_captura" class="text-sm font-bold text-white">—</h1>
+            </div>
+
+        </div>
+        <!-- 2) Resumo gerado por IA (subiu para logo abaixo dos KPIs) -->
+        <div class="w-full max-w-full p-2 sm:p-4">
+            <div
+                class="rounded-xl bg-linear-to-br from-[#0D1F19] from-0% to-[#0D1626] to-60% border border-emerald-500/30 hover:border-emerald-500/50 duration-150 shadow-md p-4 sm:p-6 flex flex-col gap-6">
+                <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                    <div class="flex flex-col gap-3">
+                        <span
+                            class="w-fit text-xs px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 font-medium">Resumo
+                            gerado por IA</span>
+                        <h2 class="text-xl font-bold text-white">O que fazer primeiro</h2>
+                    </div>
+
+                    <button id="btn_registrar_log" onclick="registrarLog()"
+                        class="cursor-pointer w-full sm:w-auto px-6 py-2.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-black font-semibold text-sm duration-150">
+                        Salvar sugestão
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+                    <div class="min-w-0">
+                        <h3 class="text-xs font-bold tracking-wide text-emerald-400 uppercase mb-2">O que o modelo viu
+                        </h3>
+                        <p id="texto_modelo_viu" class="text-sm text-white/80 leading-relaxed">
+                            No <span id="resumo_servidor">Edge Km 32</span>, a <span id="resumo_componente">CPU</span>
+                            deve ultrapassar o limite de
+                            <span id="resumo_limite">80</span>% em cerca de <span id="resumo_tempo">3h15</span>.
+                            O crescimento segue o padrão de horário de pico observado nos últimos dias.
+                        </p>
+                    </div>
+
+                    <div class="min-w-0">
+                        <h3 class="text-xs font-bold tracking-wide text-emerald-400 uppercase mb-2">Ação sugerida</h3>
+                        <p id="texto_acao_sugerida" class="text-sm text-white/80 leading-relaxed">
+                            Verificar os processos em execução e avaliar redistribuir carga antes do estouro.
+                            O Edge Km 15 já está acima do limite e deve ser tratado antes.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3) Ranking (esquerda) + Gráfico (direita) -->
+        <div class="w-full max-w-full flex flex-col md:flex-row gap-4 md:gap-6 p-2 sm:p-4">
+
+            <!-- Lado esquerdo: Ranking de risco -->
+            <div
+                class="relative rounded-xl bg-surface border border-disabled/25 hover:border-accent/40 duration-150 shadow-md w-full md:w-96 md:shrink-0 min-w-0">
+                <div class="p-4 sm:p-5 flex flex-col gap-3 max-h-96 md:max-h-none md:absolute md:inset-0">
+                    <div>
+                        <h2 class="text-sm text-disabled font-medium mb-1">Ranking de risco</h2>
+                        <p class="text-xs text-disabled">Ordenadas por tempo até estourar o limite.</p>
+                    </div>
+                    <div id="lista_ranking" class="scroll-fino flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto pr-1">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lado direito: Gráfico -->
+            <div
+                class="rounded-xl bg-surface border border-disabled/25 hover:border-accent/40 duration-150 shadow-md p-4 sm:p-5 flex-1 min-w-0 flex flex-col">
+                <h2 class="text-sm text-disabled font-medium break-words"> <span id="componente_grafico">—</span>
+                    · <span id="nome_servidor_grafico">—</span> — real vs previsto</h2>
+                <p class="text-xs text-disabled mb-4">A área verde é a faixa de previsão de 95%.</p>
+
+                <div class="flex flex-col lg:flex-row gap-4 flex-1 min-h-0">
+                    <div class="relative w-full min-w-0 h-64 sm:h-72 lg:h-auto lg:min-h-72 lg:flex-1">
+                        <canvas id="graficoRegressao"></canvas>
+                        <div id="aviso_grafico" class="aviso-grafico" hidden></div>
+                    </div>
+
+                    <div class="shrink-0 lg:w-28">
+                        <p class="text-xs text-disabled font-medium mb-2">Componente</p>
+                        <div id="seletor_componente" class="grid grid-cols-4 lg:grid-cols-1 gap-2"></div>
+                    </div>
+                </div>
+
+                <p id="detalhe_modelo" class="detalhe-modelo"></p>
+                <p class="nota-modelo">O R² mede o ajuste da reta ao histórico; não garante que a previsão se confirme.
+                </p>
+            </div>
+
+        </div>
+
+        <div id="modalSalvarLog"
+            class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+
+            <div class="w-full max-w-lg rounded-2xl border border-gray-700 bg-gray-900 p-6 shadow-2xl">
+
+                <div class="mb-5 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-xl font-semibold text-white">
+                            Salvar sugestão
+                        </h2>
+                        <p class="mt-1 text-sm text-gray-400">
+                            Confirme o registro desta análise no histórico.
+                        </p>
+                    </div>
+
+                    <button onclick="fecharModalSalvarLog()" class="text-2xl text-gray-400 transition hover:text-white">
+                        &times;
+                    </button>
+                </div>
+
+                <div class="space-y-4 rounded-xl border border-gray-700 bg-gray-800/70 p-4">
+
+                    <div>
+                        <p class="text-xs font-medium uppercase text-gray-400">Servidor</p>
+                        <p id="confirmarServidor" class="mt-1 text-sm text-white">-</p>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-medium uppercase text-gray-400">Componente</p>
+                        <p id="confirmarComponente" class="mt-1 text-sm text-white">-</p>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-medium uppercase text-gray-400">Status identificado</p>
+                        <p id="confirmarStatus" class="mt-1 text-sm text-white">-</p>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-medium uppercase text-gray-400">Ação sugerida pela IA</p>
+                        <p id="confirmarAcao" class="mt-1 text-sm leading-relaxed text-gray-300">-</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end gap-3">
+                    <button onclick="fecharModalSalvarLog()"
+                        class="rounded-lg border border-gray-600 px-4 py-2 text-sm text-gray-300 transition hover:bg-gray-800">
+                        Cancelar
+                    </button>
+
+                    <button id="btnConfirmarSalvarLog" onclick="confirmarSalvarLog()"
+                        class="rounded-lg bg-emerald-400 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-500">
+                        Confirmar salvamento
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- scripts fixos -->
+
+    <script src="../../js/utils/storage.js"></script>
+    <script src="../../js/utils/toast.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="/libs/chart.js/chart.umd.js"></script>
+    <script src="../../js/components/nivel_acesso.js"></script>
+    <script src="../../js/components/sidebar.js"></script>
+    <script src="../../js/predict.js"></script> 
+</body>
+
+</html>

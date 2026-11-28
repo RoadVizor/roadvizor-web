@@ -279,10 +279,48 @@ async function remover(req, res) {
   }
 }
 
+
+async function buscarParaMapa(req, res) {
+    const { empresa_id } = req.usuario;
+
+    if (isMissing(empresa_id)) {
+        return res.status(400).json({
+            message: "ID da Empresa não foi passado na requisição."
+        });
+    }
+
+    try {
+        const empresaExiste = await empresaModel.existePorID(empresa_id);
+
+        if (!empresaExiste) {
+            return res.status(404).json({
+                message: "Nenhuma Empresa encontrada para o ID informado."
+            });
+        }
+
+        const resultado = await servidorModel.buscarParaMapa(empresa_id);
+
+        return res.status(200).json({
+            message: "Servidores encontrados para o mapa.",
+            count: resultado.length,
+            result: resultado
+        });
+
+    } catch (error) {
+        console.error("[servidorController] Erro ao buscar servidores:", error);
+
+        return res.status(500).json({
+            message: "Erro ao buscar servidores para o mapa."
+        });
+    }
+}
+
+
 module.exports = {
   cadastrar,
   buscar,
   buscarPorID,
   remover,
   editar,
+  buscarParaMapa
 };
