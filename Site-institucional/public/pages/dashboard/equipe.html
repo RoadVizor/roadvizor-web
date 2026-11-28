@@ -1,127 +1,584 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="shortcut icon" href="favicon.svg" type="image/x-icon" />
-  <title>RoadVizor | Equipe</title>
 
-  <link href="/css/output.css" rel="stylesheet" />
-  <!-- Phosphor Icons -->
+  <link rel="stylesheet" href="../../css/output.css" />
+  <link rel="stylesheet" href="../../css/components/equipe.css" />
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script src="/libs/chart.js/chart.umd.js"></script>
+  <script src="../../js/equipe.js" defer></script>
+
+  <title>RoadVizor | Equipe</title>
 </head>
 
-<body class="flex flex-row space-x-4 lg:space-x-8">
-  <!-- Sidebar -->
+<body class="flex min-h-dvh w-full bg-background font-mont text-foreground">
+
   <div id="sidebar_container"></div>
+  <!-- Conteúdo principal -->
+  <main class="flex min-w-0 flex-1 flex-col gap-5 p-4 md:p-6 lg:px-7">
 
-  <!-- Dashboard -->
-  <main class="w-full min-h-dvh flex flex-col items-start justify-start pt-6 gap-6">
+    <!-- Título e botão -->
+    <header class="flex flex-wrap items-center justify-between gap-4">
 
+      <div class="min-w-0">
 
-    <h2 class="text-3xl font-bold text-center w-full">Membros</h2>
-
-    <div class="flex flex-col lg:flex-row gap-6 items-start w-full">
-      <div class="bg-green-500/20 max-w-md w-full flex flex-col gap-6 p-8 lg:p-9 border-2 border-green-600 rounded-xl">
-        <h1 class="text-2xl font-bold text-foreground">
-          Cadastrar Membro
+        <h1 class="font-mont text-3xl font-bold">
+          Equipe – RoadVizor
+          <span class="text-accent" id="nomeEmpresa"></span>
         </h1>
 
-        <form id="register-form" onsubmit="cadastrar(event)" oninput="checkFormFields(this)"
-          class="w-full flex flex-col gap-4">
-          <div class="flex flex-col gap-1">
-            <label for="ipt-nome" class="flex items-center gap-2 text-sm text-muted">
-              <i class="ph ph-user"></i>
-              Nome completo
-            </label>
-            <input id="ipt-nome" name="nome" type="text" placeholder="Ex: João da Silva" oninput="validateName(this)"
-              class="field-input" />
-            <p id="ipt-nome-auth-message" class="hidden text-destructive-foreground text-xs mt-1"></p>
-          </div>
+        <p class="mt-1 text-sm text-muted" id="contador"></p>
 
-          <div class="flex flex-col gap-1">
-            <label for="ipt-email" class="flex items-center gap-2 text-sm text-muted">
-              <i class="ph ph-envelope-simple"></i>
-              E-mail corporativo
-            </label>
-            <input id="ipt-email" name="email" type="email" placeholder="Ex: email@corporativo.com"
-              oninput="validateEmail(this)" class="field-input" />
-            <p id="ipt-email-auth-message" class="hidden text-destructive-foreground text-xs mt-1"></p>
-          </div>
-
-          <div class="flex flex-col gap-1">
-            <label for="ipt-senha" class="flex items-center gap-2 text-sm text-muted">
-              <i class="ph ph-lock"></i>
-              Senha
-            </label>
-            <div class="relative">
-              <input id="ipt-senha" name="senha" type="password" placeholder="* * * * * * * *"
-                oninput="validatePassword(this)" class="field-input" />
-              <i id="ipt-senha-icon"
-                class="ph ph-eye absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-disabled hover:text-accent transition-colors"
-                onclick="togglePasswordVisibility('ipt-senha')"></i>
-            </div>
-            <p id="ipt-senha-auth-message" class="hidden text-destructive-foreground text-xs mt-1"></p>
-          </div>
-
-          <div class="flex flex-col gap-1">
-            <label for="ipt-senha-confirmar" class="flex items-center gap-2 text-sm text-muted">
-              <i class="ph ph-lock-simple"></i>
-              Confirmar a Senha
-            </label>
-            <input id="ipt-senha-confirmar" name="senha" type="password" placeholder="* * * * * * * *"
-              oninput="validatePassword(this, true)" class="field-input" />
-            <p id="ipt-senha-confirmar-auth-message" class="hidden text-destructive-foreground text-xs mt-1"></p>
-          </div>
-
-          <button id="register-submit" type="submit"
-            class="w-full h-12 flex items-center justify-center gap-1 not-disabled:hover:gap-2 bg-disabled rounded-md text-background font-bold transition-all not-disabled:hover:bg-accent/90 not-disabled:cursor-pointer"
-            disabled>
-            <span>Cadastrar Membro</span>
-            <i class="ph ph-plus transition-all"></i>
-          </button>
-        </form>
       </div>
 
+      <button
+        class="rounded-xl bg-accent px-4 py-3 text-sm font-bold text-background transition hover:brightness-110 sm:px-5"
+        onclick="abrirModalColaborador()">
+
+        Adicionar colaborador +
+
+      </button>
+
+    </header>
+
+
+    <!-- Cards de estatísticas -->
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+
+      <!-- Total -->
       <div
-        class="w-full lg:w-2/3 flex flex-col gap-4 max-h-200 overflow-y-auto scrollbar-thin scrollbar-thumb-muted scrollbar-track-transparent"
-        id="lista-membros"></div>
-    </div>
+        class="flex min-w-0 items-center gap-4 rounded-xl border border-secondary/20 border-l-4 border-l-primary bg-surface/85 p-5">
+
+        <div class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-primary/40 text-2xl">
+          👥
+        </div>
+
+        <div class="min-w-0">
+          <strong class="block text-3xl font-bold" id="statTotal"></strong>
+          <span class="font-mont text-base font-bold">Total de colaboradores</span>
+        </div>
+
+      </div>
+
+
+      <!-- Ativos -->
+      <div
+        class="flex min-w-0 items-center gap-4 rounded-xl border border-secondary/20 border-l-4 border-l-accent bg-surface/85 p-5">
+
+        <div
+          class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-accent text-2xl font-bold text-background">
+          ✔
+        </div>
+
+        <div class="min-w-0">
+          <strong class="block text-3xl font-bold" id="statAtivos"></strong>
+          <span class="font-mont text-base font-bold">Ativos</span>
+        </div>
+
+      </div>
+
+
+      <!-- Chamados Resolvidos -->
+      <div
+        class="flex min-w-0 items-center gap-4 rounded-xl border border-secondary/20 border-l-4 border-l-accent bg-surface/85 p-5">
+
+        <!-- Ícone -->
+        <div
+          class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-accent text-2xl font-bold text-background">
+
+          ✔
+
+        </div>
+
+        <!-- Informações -->
+        <div class="min-w-0">
+          <span class="font-mont text-base font-bold">
+            Chamados Resolvidos
+          </span>
+
+          <!-- Resolvidos / Total -->
+          <strong class="block text-3xl font-bold">
+
+            <span id="statResolvidos">0</span>
+
+            <span class="text-muted">/</span>
+
+            <span id="statTotalChamados">0</span>
+
+          </strong>
+
+          <!-- Percentual -->
+          <span class="mt-1 block text-xs text-muted">
+
+            <span id="statPercentualResolvidos">0</span>% dos Chamados Resolvidos
+
+          </span>
+
+          <span class="mt-1 block text-xs text-muted">
+            Últimos 30 dias
+          </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- Destaque e ranking -->
+    <section class="grid grid-cols-1 gap-5 xl:grid-cols-[2fr_1fr]">
+
+      <!-- GRÁFICO DE SITUAÇÃO DOS CHAMADOS -->
+      <div class="min-w-0 rounded-xl border border-yellow-400 bg-surface/85 p-6">
+
+        <!-- TÍTULO -->
+        <h3 class="mb-5 text-base font-bold text-foreground">
+          Situação dos chamados da equipe (Ultimos 30 dias)
+        </h3>
+
+        <!-- GRÁFICO DE BARRAS -->
+        <div class="relative h-64 w-full">
+
+          <canvas id="graficoSituacaoChamados"></canvas>
+
+        </div>
+
+      </div>
+      <!-- KPI TEMPO MÉDIO DE RESOLUÇÃO -->
+      <div class="flex min-w-0 flex-col rounded-xl border border-secondary/20 bg-surface/85 p-6">
+
+        <!-- TÍTULO -->
+        <h3 class="text-base font-bold text-foreground">
+          Tempo médio de resolução
+        </h3>
+
+        <!-- VALOR (ocupa o espaço que sobra e centraliza) -->
+        <div class="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
+
+          <p id="kpiTempoMedioResolucao" class="text-5xl font-bold text-secondary">
+            --
+          </p>
+
+          <p class="text-sm text-muted">
+            Chamados resolvidos nos últimos 30 dias
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- Filtros e tabela -->
+    <section class="rounded-2xl border border-secondary/20 bg-surface/55 p-4 md:p-5">
+
+      <!-- Filtros -->
+      <div class="mb-5 flex flex-wrap items-center gap-3 md:gap-4">
+
+        <!-- Pesquisa -->
+        <input type="text" id="busca" placeholder="🔍 Pesquisar colaborador..." oninput="filtrar()"
+          style="width: 750px; flex: 0 0 750px;">
+
+        <!-- Filtros de status -->
+        <div class="flex flex-wrap gap-2">
+
+          <button style="width: 100px; flex: 0 0 100px;"
+            class="rounded-full border border-accent bg-accent/15 px-4 py-2.5 font-mont text-base font-bold text-accent"
+            data-status="todos" onclick="filtrarStatus(this)">
+            Todos
+          </button>
+
+          <button style="width: 100px; flex: 0 0 100px;"
+            class="rounded-full border border-secondary/20 bg-surface/85 px-4 py-2.5 font-mont text-base font-bold transition hover:border-accent"
+            data-status="ativo" onclick="filtrarStatus(this)">
+            Ativos
+          </button>
+
+          <button style="width: 100px; flex: 0 0 100px;"
+            class="rounded-full border border-secondary/20 bg-surface/85 px-4 py-2.5 font-mont text-base font-bold transition hover:border-accent"
+            data-status="inativo" onclick="filtrarStatus(this)">
+            Inativos
+          </button>
+
+        </div>
+
+        <!-- Nível -->
+        <select id="nivel" onchange="filtrar()" class="font-mont text-base font-bold"
+          style="width: 600px; flex: 0 0 600px;">
+
+          <option value="">Todos os níveis</option>
+
+        </select>
+
+
+        <!-- Limpar filtros -->
+        <button
+          class="h-11 w-11 shrink-0 rounded-xl border border-secondary/20 bg-surface/85 transition hover:border-accent"
+          onclick="limparFiltros()" title="Limpar filtros">
+
+          ⚙
+
+        </button>
+
+      </div>
+
+
+      <!-- Tabela -->
+      <div class="overflow-x-auto">
+
+        <table class="w-full min-w-[760px] border-collapse text-left text-sm">
+
+          <thead class="bg-primary/10 text-xs uppercase text-muted">
+
+            <tr>
+              <th class="px-5 py-4">Colaborador</th>
+              <th class="px-5 py-4">Cargo</th>
+              <th class="px-5 py-4">Nível de acesso</th>
+              <th class="px-5 py-4">Status</th>
+              <th class="px-5 py-4">Data de admissão</th>
+              <th class="px-5 py-4">Ações</th>
+            </tr>
+
+          </thead>
+          <tbody id="tabela">
+          </tbody>
+        </table>
+      </div>
+      <!-- Ver mais -->
+      <div class="mt-4 flex justify-center" id="areaVerMais">
+
+        <button
+          class="rounded-xl border border-secondary/20 bg-surface/85 px-5 py-3 font-mont text-base font-bold transition hover:border-accent hover:bg-primary/20"
+          onclick="verMais()">
+
+          Ver Mais ⌄
+
+        </button>
+
+      </div>
+
+    </section>
 
   </main>
 
+  <!-- MODAL ADICIONAR COLABORADOR -->
+  <div id="modalColaborador"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+
+    <div class="w-full max-w-lg rounded-2xl border border-secondary/20 bg-surface p-7 shadow-xl">
+
+      <!-- CABEÇALHO -->
+      <div class="mb-5 flex items-start justify-between">
+
+        <div>
+          <h2 class="text-xl font-bold">
+            Adicionar colaborador
+          </h2>
+
+          <p class="mt-1 text-sm text-muted">
+            Preencha os dados para liberar o acesso.
+          </p>
+        </div>
+
+        <button type="button" onclick="fecharModalColaborador()" class="text-muted hover:text-foreground">
+
+          ✕
+
+        </button>
+
+      </div>
+
+      <!-- FORMULÁRIO -->
+      <form id="formColaborador" class="space-y-4">
+
+        <!-- NOME -->
+        <div>
+          <label class="mb-2 block text-sm font-semibold">
+            Nome completo
+          </label>
+
+          <input type="text" id="nomeColaborador" placeholder="Ex.: Maria Souza" required
+            style="background-color: #010611;"
+            class="w-full rounded-lg border border-secondary/20 px-3 py-3 text-foreground outline-none focus:border-secondary">
+        </div>
+
+        <!-- E-MAIL -->
+        <div>
+          <label class="mb-2 block text-sm font-semibold">
+            E-mail
+          </label>
+
+          <input type="email" id="emailColaborador" placeholder="Ex.: maria@empresa.com" required
+            style="background-color: #010611;"
+            class="w-full rounded-lg border border-secondary/20 px-3 py-3 text-foreground outline-none focus:border-secondary">
+        </div>
+
+        <!-- SENHA -->
+        <div>
+          <label class="mb-2 block text-sm font-semibold">
+            Senha inicial
+          </label>
+
+          <input type="password" id="senhaColaborador" placeholder="Digite uma senha inicial" minlength="8" required
+            style="background-color: #010611;"
+            class="w-full rounded-lg border border-secondary/20 px-3 py-3 text-foreground outline-none focus:border-secondary">
+        </div>
+
+        <!-- CARGO -->
+        <div>
+          <label class="mb-2 block text-sm font-semibold">
+            Cargo
+          </label>
+
+          <input type="text" id="cargoColaborador" placeholder="Ex.: Analista de suporte" required
+            style="background-color: #010611;"
+            class="w-full rounded-lg border border-secondary/20 px-3 py-3 text-foreground outline-none focus:border-secondary">
+        </div>
+
+        <!-- NÍVEL DE ACESSO -->
+        <div>
+          <label class="mb-2 block text-sm font-semibold">
+            Nível de acesso
+          </label>
+
+          <select id="nivelColaborador" required style="background-color: #010611;"
+            class="w-full rounded-lg border border-secondary/20 px-3 py-3 text-foreground outline-none focus:border-secondary">
+
+            <option value="">Selecione um nível</option>
+            <option value="1">Administrador</option>
+            <option value="2">Colaborador</option>
+
+          </select>
+        </div>
+
+        <!-- BOTÕES -->
+        <div class="flex justify-end gap-3 pt-4">
+
+          <button type="button" onclick="fecharModalColaborador()"
+            class="rounded-lg bg-background px-4 py-3 text-sm font-semibold hover:brightness-125">
+
+            Cancelar
+
+          </button>
+
+          <button type="submit"
+            class="rounded-lg bg-accent px-4 py-3 text-sm font-bold text-background hover:brightness-110">
+
+            Adicionar
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+  <!-- MODAL GERENCIAR COLABORADOR -->
+  <!-- MODAL GERENCIAR COLABORADOR -->
+  <div id="modalGerenciar"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+
+    <div class="w-full max-w-lg rounded-2xl border border-secondary/20 bg-surface p-7 shadow-xl">
+
+      <!-- CABEÇALHO -->
+      <div class="mb-5 flex items-start justify-between">
+
+        <div>
+          <h2 class="text-xl font-bold">
+            Gerenciar colaborador
+          </h2>
+
+          <p class="mt-1 text-sm text-muted">
+            Edite os dados, altere o status ou exclua.
+          </p>
+        </div>
+
+        <!-- BOTÃO FECHAR -->
+        <button type="button" onclick="fecharModalGerenciar()" class="text-muted hover:text-foreground">
+          ✕
+        </button>
+
+      </div>
+
+
+      <!-- INFORMAÇÕES DO COLABORADOR -->
+      <div
+        class="mb-4 flex items-center justify-between gap-3 rounded-xl border border-secondary/20 bg-background/60 p-3">
+
+        <div class="min-w-0">
+          <strong id="gerNome" class="block truncate font-bold"></strong>
+
+          <span id="gerInfo" class="text-xs text-muted"></span>
+        </div>
+
+        <span id="gerBadge" class="shrink-0 rounded-full border px-3 py-1 text-xs font-bold">
+        </span>
+
+      </div>
+
+
+      <!-- ABAS -->
+      <div class="mb-5 grid grid-cols-3 gap-1 rounded-xl border border-secondary/20 bg-background/60 p-1">
+
+        <button type="button" data-aba="editar" aria-selected="true" onclick="trocarAbaGerenciar('editar')"
+          class="rounded-lg py-2.5 text-sm font-bold text-muted transition aria-selected:bg-primary/25 aria-selected:text-foreground">
+          Editar
+        </button>
+
+        <button type="button" data-aba="status" aria-selected="false" onclick="trocarAbaGerenciar('status')"
+          class="rounded-lg py-2.5 text-sm font-bold text-muted transition aria-selected:bg-chart-4/15 aria-selected:text-chart-4">
+          Status
+        </button>
+
+        <button type="button" data-aba="excluir" aria-selected="false" onclick="trocarAbaGerenciar('excluir')"
+          class="rounded-lg py-2.5 text-sm font-bold text-muted transition aria-selected:bg-destructive-text/15 aria-selected:text-destructive-text">
+          Excluir
+        </button>
+
+      </div>
+
+
+      <!-- ABA EDITAR -->
+      <form id="formGerenciar" data-painel="editar" class="space-y-4">
+
+        <!-- CARGO -->
+        <div>
+          <label class="mb-2 block text-sm font-semibold">
+            Cargo
+          </label>
+
+          <input type="text" id="gerCargo" required style="background-color: #010611;"
+            class="w-full rounded-lg border border-secondary/20 px-3 py-3 text-foreground outline-none focus:border-secondary">
+        </div>
+
+
+        <!-- NÍVEL DE ACESSO -->
+        <div>
+          <label class="mb-2 block text-sm font-semibold">
+            Nível de acesso
+          </label>
+
+          <select id="gerNivel" required style="background-color: #010611;"
+            class="w-full rounded-lg border border-secondary/20 px-3 py-3 text-foreground outline-none focus:border-secondary">
+
+            <option value="1">Administrador</option>
+            <option value="2">Colaborador</option>
+
+          </select>
+        </div>
+
+
+        <!-- BOTÕES -->
+        <div class="flex justify-end gap-3 pt-4">
+
+          <button type="button" onclick="fecharModalGerenciar()"
+            class="rounded-lg bg-background px-4 py-3 text-sm font-semibold hover:brightness-125">
+            Cancelar
+          </button>
+
+          <button type="submit"
+            class="rounded-lg bg-accent px-4 py-3 text-sm font-bold text-background hover:brightness-110">
+            Salvar alterações
+          </button>
+
+        </div>
+
+      </form>
+
+
+      <!-- ABA STATUS -->
+      <div id="painelStatus" data-painel="status" class="hidden flex-col gap-4">
+
+        <p id="gerStatusTexto"
+          class="rounded-lg border border-secondary/20 bg-background/60 p-4 text-sm leading-relaxed">
+        </p>
+
+        <div class="flex justify-end gap-3 pt-2">
+
+          <button type="button" onclick="fecharModalGerenciar()"
+            class="rounded-lg bg-background px-4 py-3 text-sm font-semibold hover:brightness-125">
+            Cancelar
+          </button>
+
+          <button type="button" id="btnStatus" onclick="alternarStatusColaborador()"
+            class="rounded-lg px-4 py-3 text-sm font-bold text-background hover:brightness-110">
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- ABA EXCLUIR -->
+      <div id="painelExcluir" data-painel="excluir" class="hidden flex-col gap-4">
+
+        <p
+          class="rounded-lg border border-destructive-text/40 bg-destructive-text/10 p-4 text-sm leading-relaxed text-destructive-text">
+
+          <strong id="gerExNome"></strong> será removido da equipe e perderá o acesso na hora.
+
+          Essa ação não pode ser desfeita. Para manter o histórico, use <b>Inativar</b>.
+
+        </p>
+
+        <div class="flex justify-end gap-3 pt-2">
+
+          <button type="button" onclick="fecharModalGerenciar()"
+            class="rounded-lg bg-background px-4 py-3 text-sm font-semibold hover:brightness-125">
+            Cancelar
+          </button>
+
+          <button type="button" onclick="excluirColaborador()"
+            class="rounded-lg bg-destructive-text px-4 py-3 text-sm font-bold text-background hover:brightness-110">
+            Excluir colaborador
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  </div>
+  </div>
+
+
   <script src="../../js/utils/storage.js"></script>
+  <script src="../../js/utils/selectDiv.js"></script>
   <script src="../../js/utils/toast.js"></script>
-  <script src="../../js/utils/password-toggler.js"></script>
-  <script src="../../js/validations.js"></script>
   <script src="../../js/auth.js"></script>
-  <script src="../../js/membros.js"></script>
-  <script src="../../js/components/sidebar.js"></script>
+  <script src="/libs/chart.js/chart.umd.js"></script>
+  <script src="../../js/components/listaServidores.js"></script>
+  <script src="../../js/components/detalhes.js"></script>
   <script src="../../js/components/nivel_acesso.js"></script>
-
+  <script src="../../js/components/sidebar.js"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", (e) => {
-      autenticarPagina(1)
-      if (sessionStorage.showmsg == 2) {
-        toast({
-          title: "Usuário já autenticado!",
-          variant: "success",
-        });
-        storage.remove("showmsg")
-      }
-    });
 
-    function checkFormFields(form) {
-      const submitBtn = document.getElementById("register-submit");
-      const fields = form.querySelectorAll(".field-input");
-      const hasErrors = Array.from(fields).some(
-        (field) => field.dataset.hasErrors != "false",
-      );
-      submitBtn.disabled = hasErrors;
+    //Função que vai abrir o modal, vai guardar na variavel modal o elemento id="ModalColaborador"
+    function abrirModalColaborador() {
+      const modal = document.getElementById("modalColaborador");
+      // Remover a classe hidden(que significa no css normal display: none), exibindo o modal adicionando a classe flex (abrindo a pull request)
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function fecharModalColaborador() {
+      //Função que vai esconder o modal, vai guardar na variavel modal o elemento id="ModalColaborador"
+      const modal = document.getElementById("modalColaborador");
+      //Ele adiciona a classe hiden(display none) que esconde o modal e retira o flex retirando a configuração de exibição 
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
     }
   </script>
+
 </body>
 
 </html>
+
