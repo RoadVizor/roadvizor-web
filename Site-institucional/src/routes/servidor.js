@@ -14,6 +14,11 @@ router.get("/", verificarAutenticacao, function (req, res) {
   servidorController.buscar(req, res);
 });
 
+// GET servidores para o mapa
+router.get("/mapa", verificarAutenticacao, function (req, res) {
+    servidorController.buscarParaMapa(req, res);
+});
+
 // === GET - BUSCA POR ID === //
 router.get("/:id", verificarAutenticacao, function (req, res) {
   servidorController.buscarPorID(req, res);
