@@ -20,6 +20,7 @@ const iaRouter = require("./src/routes/ia");
 const logRouter = require("./src/routes/log");
 
 
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, "public")));

@@ -91,6 +91,37 @@ function existePorEnderecoMAC(endereco_mac) {
     .then((result) => (result[0]["COUNT(*)"] !== 0 ? true : false));
 }
 
+
+function buscarParaMapa(empresa_id) {
+    const instrucaoSql = `
+        SELECT
+            s.id_servidor,
+            s.empresa_id,
+            s.endereco_mac,
+            s.apelido,
+            s.modelo,
+            e.logradouro,
+            e.bairro,
+            e.localidade,
+            e.uf,
+            e.numero,
+            e.km,
+            e.sentido,
+            e.latitude,
+            e.longitude
+        FROM servidor s
+        INNER JOIN endereco e
+            ON s.endereco_id = e.id_endereco
+        WHERE s.empresa_id = ${empresa_id};
+    `;
+
+    console.log("[servidorModel] Buscando servidores para o mapa:");
+    console.log(instrucaoSql);
+
+    return database.executar(instrucaoSql);
+}
+
+
 module.exports = {
   buscar,
   buscarPorID,
@@ -99,4 +130,5 @@ module.exports = {
   remover,
   existePorID,
   existePorEnderecoMAC,
+  buscarParaMapa,
 };

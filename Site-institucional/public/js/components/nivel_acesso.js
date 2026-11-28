@@ -92,4 +92,15 @@ let niveis = {
             }
         ],
     },
+
+    3: {
+        "dash": [
+            {
+                "id":"RoadVizor | Mapa",
+                "title":"Mapa",
+                "url":"./mapa.html",
+                "icon":"ph ph-map-trifold text-2xl"
+            }
+        ],
+    },
 }
