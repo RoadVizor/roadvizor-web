@@ -1,4 +1,4 @@
-const ambiente_processo = "desenvolvimento";
+const ambiente_processo = process.env.AMBIENTE_PROCESSO || "desenvolvimento";
 const caminho_env = ambiente_processo === "producao" ? ".env" : ".env.dev";
 
 require("dotenv").config({ path: caminho_env });
