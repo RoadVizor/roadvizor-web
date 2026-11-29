@@ -32,10 +32,12 @@ async function entrar(event) {
       variant: "success",
     });
 
+    const dashUrl = niveis?.[data.usuario.nivel_acesso]?.dash?.[0]?.url || "./home.html";
+
     // redireciona usuário após 1s
     new Promise((resolve) => {
       setTimeout(() => {
-        window.location = "../pages/dashboard/home.html";
+        window.location = `../pages/dashboard/${dashUrl}`;
         resolve();
       }, 1000);
     });
@@ -142,10 +144,8 @@ async function autenticarPagina(page) {
       sessionStorage.setItem("showmsg", 1);
       window.location.href = "/pages/login.html";
     }
-
   } catch (error) {
     console.error("Erro ao verificar autenticação:", error);
     window.location.href = "/pages/login.html";
   }
 }
-
