@@ -156,7 +156,7 @@ async function cadastrar(req, res) {
 
   if (
     isMissing(nivel_acesso) ||
-    ![1, 2].includes(Number(nivel_acesso))
+    ![1, 2, 3].includes(Number(nivel_acesso))
   ) {
     return res.status(400).send({
       message: "O nível de acesso informado é inválido.",

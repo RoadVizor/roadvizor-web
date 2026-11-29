@@ -641,8 +641,9 @@ async function carregarKpiTempoMedioResolucao() {
 
         selectNivel.innerHTML = `
             <option value="">Todos os níveis</option>
-            <option value="1">Administrador</option>
-            <option value="2">Colaborador</option>
+            <option value="1">Supervisor</option>
+            <option value="2">Analista</option>
+            <option value="3">Técnico</option>
         `;
     }
 
