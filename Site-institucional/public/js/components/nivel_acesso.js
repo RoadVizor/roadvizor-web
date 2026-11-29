@@ -62,12 +62,6 @@ let niveis = {
     1: {
         "dash": [
             {
-                "id": "RoadVizor | Home",
-                "title": "Home",
-                "url": "./home.html",
-                "icon": "ph ph-gauge text-2xl"
-            },
-            {
                 "id": "RoadVizor | Equipe",
                 "title": "Equipe",
                 "url": "./equipe.html",
