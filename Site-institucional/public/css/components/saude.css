@@ -1,0 +1,330 @@
+/* Saúde page - ajustes visuais alinhados a Equipe/Servidores/Mapa/FlowPredict. */
+
+:root {
+  --sau-border: rgb(79 179 232 / 0.2);
+  --sau-border-soft: rgb(79 179 232 / 0.12);
+  --sau-primary-wash: rgb(14 90 167 / 0.1);
+  --sau-hover: rgb(14 90 167 / 0.08);
+  --sau-surface-strong: rgb(10 25 43 / 0.85);
+  --sau-surface-soft: rgb(10 25 43 / 0.55);
+}
+
+/* Controles do cabeçalho */
+.sau-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sau-input,
+.sau-select {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--sau-border);
+  border-radius: 0.625rem;
+  background: var(--sau-surface-strong);
+  color: var(--color-foreground);
+  font-family: var(--font-mont);
+  font-size: 0.875rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sau-input::placeholder {
+  color: var(--color-muted);
+}
+
+.sau-input:focus,
+.sau-select:focus {
+  border-color: var(--color-accent);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(40 199 111 / 0.12);
+}
+
+.sau-refresh {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--sau-border);
+  border-radius: 0.75rem;
+  background: var(--sau-surface-strong);
+  color: var(--color-muted);
+  font-size: 1.125rem;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.sau-refresh:hover {
+  border-color: var(--color-accent);
+  background: rgb(40 199 111 / 0.08);
+  color: var(--color-accent);
+}
+
+/* Aviso de dados defasados */
+.sau-stale-banner {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgb(235 190 112 / 0.4);
+  border-radius: 0.5rem;
+  background: rgb(64 51 28 / 0.35);
+  color: var(--warning-text);
+  font-size: 0.875rem;
+}
+
+.sau-stale-banner[hidden] {
+  display: none;
+}
+
+/* Painéis */
+.sau-panel {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--sau-border);
+  border-radius: 0.75rem;
+  background: var(--sau-surface-strong);
+}
+
+.sau-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sau-panel-header h2 {
+  color: var(--color-foreground);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.sau-panel-subtitle {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+/* Donut */
+.sau-donut-layout {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.sau-donut-wrap {
+  position: relative;
+  width: 10rem;
+  height: 10rem;
+  flex-shrink: 0;
+}
+
+.sau-donut-center span:first-child {
+  color: var(--color-foreground);
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.sau-donut-center span:last-child {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.sau-legend {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sau-legend li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.sau-legend li > div {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sau-legend-dot {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+}
+
+/* Gráfico de evolução */
+.sau-chart-wrap {
+  height: 12rem;
+}
+
+/* Cards de KPI laterais */
+.sau-kpi-stack {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sau-stat-card {
+  min-width: 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--sau-border);
+  border-left: 4px solid var(--sau-stat-color, var(--color-primary));
+  border-radius: 0.75rem;
+  background: var(--sau-surface-strong);
+}
+
+.sau-stat-card > div {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sau-stat-card > div > div:first-child {
+  min-width: 0;
+}
+
+.sau-stat-card p {
+  margin: 0;
+}
+
+.sau-stat-card p:first-child {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.sau-stat-card strong {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--color-foreground);
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.sau-stat-icon {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 9999px;
+  background: var(--sau-icon-bg);
+  color: var(--sau-icon-color);
+  font-size: 1.5rem;
+}
+
+.sau-stat-total {
+  --sau-stat-color: var(--color-primary);
+  --sau-icon-bg: rgb(14 90 167 / 0.35);
+  --sau-icon-color: var(--color-foreground);
+}
+
+.sau-stat-critico {
+  --sau-stat-color: var(--color-destructive-foreground);
+  --sau-icon-bg: rgb(236 129 121 / 0.12);
+  --sau-icon-color: var(--color-destructive-foreground);
+}
+
+.sau-stat-atencao {
+  --sau-stat-color: var(--color-chart-4);
+  --sau-icon-bg: rgb(228 175 68 / 0.12);
+  --sau-icon-color: var(--warning-text);
+}
+
+.sau-stat-saudavel {
+  --sau-stat-color: var(--color-accent);
+  --sau-icon-bg: rgb(40 199 111 / 0.15);
+  --sau-icon-color: var(--color-accent);
+}
+
+/* Tabela de servidores */
+.sau-table-panel {
+  border-radius: 1rem;
+  background: var(--sau-surface-soft);
+}
+
+.sau-table-wrap {
+  overflow-x: auto;
+}
+
+.sau-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.sau-table thead {
+  background: var(--sau-primary-wash);
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.sau-table th {
+  font-weight: 600;
+}
+
+.sau-table th,
+.sau-table td {
+  padding: 1rem 1.25rem;
+  vertical-align: middle;
+}
+
+.sau-table tbody tr {
+  border-bottom: 1px solid var(--sau-border-soft);
+  transition: background-color 0.15s ease;
+}
+
+.sau-table tbody tr:hover {
+  background: var(--sau-hover);
+}
+
+/* Avatar gerado em public/js/saude.js */
+.sau-table tbody td:first-child > div > div:first-child {
+  border: 1px solid var(--sau-border);
+  background: rgb(79 179 232 / 0.08);
+  color: var(--color-secondary);
+}
+
+/* Badge gerado em public/js/saude.js: cores inline são preservadas */
+.sau-table tbody td .inline-flex {
+  border: 1px solid rgb(157 175 190 / 0.25);
+}
+
+@media (max-width: 640px) {
+  .sau-panel,
+  .sau-table-panel {
+    padding: 1rem;
+  }
+
+  .sau-stat-card {
+    padding: 1rem;
+  }
+
+  .sau-donut-layout {
+    gap: 1rem;
+  }
+
+  .sau-table th,
+  .sau-table td {
+    padding: 0.75rem;
+  }
+
+  .sau-refresh {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}

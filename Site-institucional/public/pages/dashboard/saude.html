@@ -10,75 +10,76 @@
             
     <!-- CSS Styles -->
     <link rel="stylesheet" href="../../css/output.css" />
+    <link rel="stylesheet" href="../../css/components/saude.css" />
 
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
   </head>
-  <body class="flex flex-row space-x-4 lg:space-x-8">
+  <body class="flex flex-row space-x-4 bg-background font-mont lg:space-x-8">
     <!-- Sidebar -->
-    <div id="sidebar_container"></div>
+    <div id="sidebar_container" class="shrink-0 sticky top-0 h-dvh"></div>
 
     <!-- Dashboard -->
-     <main class="w-full min-h-dvh flex flex-col items-start justify-start text-foreground">
+     <main class="min-w-0 flex-1 min-h-dvh flex flex-col items-start justify-start text-foreground">
 
        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
          <!-- Cabeçalho -->
          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
            <div>
-             <h1 class="text-2xl font-semibold">Saúde da infraestrutura</h1>
-             <p class="text-sm text-muted">Visão geral do estado dos servidores e recursos</p>
+             <h1 class="text-3xl font-bold">Saúde da infraestrutura</h1>
+             <p class="mt-1 text-sm text-muted">Visão geral do estado dos servidores e recursos</p>
              <span id="saude-atualizado" class="text-sm text-muted">—</span>
            </div>
-            <div class="flex items-center gap-3">
+            <div class="sau-controls flex items-center gap-3">
               <label class="sr-only" for="sv-search">Pesquisar</label>
-              <input id="sv-search" data-sv-search class="w-full md:w-64 px-3 py-2 border rounded-md text-sm focus:outline-none" placeholder="Pesquisar servidor..." />
-              <select id="saude-region" class="px-3 py-2 border rounded-md text-sm bg-surface">
+              <input id="sv-search" data-sv-search class="sau-input w-full md:w-64 px-3 py-2 border rounded-md text-sm focus:outline-none" placeholder="Pesquisar servidor..." />
+              <select id="saude-region" class="sau-select px-3 py-2 border rounded-md text-sm bg-surface">
                 <option value="todas">Carregando regiões...</option>
               </select>
-              <button id="saude-refresh" class="p-2 rounded-md bg-surface border border-border text-sm hover:bg-surface/80" title="Atualizar">
+              <button id="saude-refresh" class="sau-refresh p-2 rounded-md bg-surface border border-border text-sm hover:bg-surface/80" title="Atualizar">
                 <i class="ph ph-arrows-clockwise"></i>
               </button>
             </div>
          </div>
-         <div id="saude-stale-banner" class="mb-4 text-sm text-warning-foreground" hidden>
+         <div id="saude-stale-banner" class="sau-stale-banner mb-4 text-sm text-warning-foreground" hidden>
            Dados defasados: o pipeline não produziu leituras recentes.
          </div>
 
          <!-- Top panels: donut + evolução + KPIs -->
          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
            <!-- Donut / resumo -->
-           <section class="lg:col-span-4 bg-surface/60 border border-border rounded-xl p-5">
-             <div class="flex items-center justify-between mb-4">
-               <h2 class="font-medium">Saúde da infraestrutura</h2>
-               <div class="text-sm text-muted">Últimas 24h</div>
+           <section class="sau-panel lg:col-span-4 bg-surface/60 border border-border rounded-xl p-5">
+             <div class="sau-panel-header mb-4">
+               <h2>Saúde da infraestrutura</h2>
+               <div class="sau-panel-subtitle">Últimas 24h</div>
              </div>
-             <div class="flex gap-6 items-center">
-               <div class="w-40 h-40 relative flex items-center justify-center">
+             <div class="sau-donut-layout flex gap-6 items-center">
+               <div class="sau-donut-wrap w-40 h-40 relative flex items-center justify-center">
                  <canvas id="saude-donut" data-chart-placeholder class="w-40 h-40"></canvas>
-                 <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                 <div class="sau-donut-center absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                    <span class="text-3xl font-bold" id="saude-percent">--%</span>
                    <span class="text-sm text-muted">Saudável</span>
                  </div>
                </div>
                <div class="flex-1">
-                 <ul class="space-y-3">
+                 <ul class="sau-legend space-y-3">
                    <li class="flex items-center justify-between">
                      <div class="flex items-center gap-3">
-                       <span class="inline-block w-3 h-3 rounded-full" style="background:var(--color-chart-2)"></span>
+                       <span class="sau-legend-dot inline-block w-3 h-3 rounded-full" style="background:var(--color-chart-2)"></span>
                        <span class="text-sm">Saudável</span>
                      </div>
                      <span class="text-sm" data-kpi-saudavel>0</span>
                    </li>
                    <li class="flex items-center justify-between">
                      <div class="flex items-center gap-3">
-                       <span class="inline-block w-3 h-3 rounded-full" style="background:var(--color-chart-4)"></span>
+                       <span class="sau-legend-dot inline-block w-3 h-3 rounded-full" style="background:var(--color-chart-4)"></span>
                        <span class="text-sm">Atenção</span>
                      </div>
                      <span class="text-sm" data-kpi-atencao>0</span>
                    </li>
                    <li class="flex items-center justify-between">
                      <div class="flex items-center gap-3">
-                       <span class="inline-block w-3 h-3 rounded-full" style="background:var(--destructive-text)"></span>
+                       <span class="sau-legend-dot inline-block w-3 h-3 rounded-full" style="background:var(--destructive-text)"></span>
                        <span class="text-sm">Crítico</span>
                      </div>
                      <span class="text-sm" data-kpi-critico>0</span>
@@ -89,58 +90,58 @@
            </section>
 
            <!-- Evolução linha -->
-           <section class="lg:col-span-5 bg-surface/60 border border-border rounded-xl p-5">
-             <div class="flex items-center justify-between mb-3">
-               <h2 class="font-medium">Evolução da saúde ao longo do dia</h2>
-               <div class="text-sm text-muted">24h</div>
+           <section class="sau-panel lg:col-span-5 bg-surface/60 border border-border rounded-xl p-5">
+             <div class="sau-panel-header mb-3">
+               <h2>Evolução da saúde ao longo do dia</h2>
+               <div class="sau-panel-subtitle">24h</div>
              </div>
-             <div class="h-48">
+             <div class="sau-chart-wrap h-48">
                <canvas id="saude-evolucao-chart" class="w-full h-full"></canvas>
              </div>
            </section>
 
            <!-- KPIs laterais -->
-           <div class="lg:col-span-3 space-y-4">
-             <div class="bg-surface/60 border border-border rounded-xl p-4">
+           <div class="lg:col-span-3 sau-kpi-stack">
+             <div class="sau-stat-card sau-stat-total bg-surface/60 border border-border rounded-xl p-4">
                <div class="flex items-center justify-between">
                  <div>
                    <p class="text-sm text-muted">Servidores totais</p>
                    <p class="text-3xl font-bold" data-kpi-total>0</p>
                  </div>
-                 <div class="text-accent">
+                 <div class="sau-stat-icon text-accent">
                    <i class="ph ph-server" style="font-size:28px"></i>
                  </div>
                </div>
              </div>
-             <div class="bg-surface/60 border border-border rounded-xl p-4">
+             <div class="sau-stat-card sau-stat-critico bg-surface/60 border border-border rounded-xl p-4">
                <div class="flex items-center justify-between">
                  <div>
                    <p class="text-sm text-muted">Estado crítico</p>
                    <p class="text-3xl font-bold" data-kpi-critico-main>0</p>
                  </div>
-                 <div class="text-destructive-foreground">
+                 <div class="sau-stat-icon text-destructive-foreground">
                    <i class="ph ph-warning" style="font-size:28px"></i>
                  </div>
                </div>
              </div>
-             <div class="bg-surface/60 border border-border rounded-xl p-4">
+             <div class="sau-stat-card sau-stat-atencao bg-surface/60 border border-border rounded-xl p-4">
                <div class="flex items-center justify-between">
                  <div>
                    <p class="text-sm text-muted">Estado atenção</p>
                    <p class="text-3xl font-bold" data-kpi-atencao-main>0</p>
                  </div>
-                 <div class="text-warning-foreground">
+                 <div class="sau-stat-icon text-warning-foreground">
                    <i class="ph ph-warning-square" style="font-size:28px"></i>
                  </div>
                </div>
              </div>
-             <div class="bg-surface/60 border border-border rounded-xl p-4">
+             <div class="sau-stat-card sau-stat-saudavel bg-surface/60 border border-border rounded-xl p-4">
                <div class="flex items-center justify-between">
                  <div>
                    <p class="text-sm text-muted">Estado saudável</p>
                    <p class="text-3xl font-bold" data-kpi-saudavel-main>0</p>
                  </div>
-                 <div class="text-success-foreground">
+                 <div class="sau-stat-icon text-success-foreground">
                    <i class="ph ph-check-circle" style="font-size:28px"></i>
                  </div>
                </div>
@@ -149,18 +150,18 @@
          </div>
 
          <!-- Lista de servidores (tabela) -->
-         <section class="bg-surface/60 border border-border rounded-xl p-5">
-           <div class="flex items-center justify-between mb-4">
-             <h2 class="font-medium">Lista de servidores</h2>
+         <section class="sau-panel sau-table-panel bg-surface/60 border border-border rounded-xl p-5">
+           <div class="sau-panel-header mb-4">
+             <h2>Lista de servidores</h2>
              <div>
-               <select class="px-3 py-2 border rounded-md bg-surface" id="servers-filter">
+               <select class="sau-select px-3 py-2 border rounded-md bg-surface" id="servers-filter">
                  <option value="">Todos os servidores</option>
                </select>
              </div>
            </div>
 
-           <div class="overflow-x-auto">
-             <table class="w-full text-left">
+           <div class="sau-table-wrap overflow-x-auto">
+             <table class="sau-table w-full text-left">
                <thead>
                  <tr class="text-sm text-muted">
                    <th class="pb-3">Servidor</th>
