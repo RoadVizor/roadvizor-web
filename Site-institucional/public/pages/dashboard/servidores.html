@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 
 <head>
   <meta charset="UTF-8" />
@@ -9,71 +9,188 @@
 
   <!-- CSS Styles -->
   <link rel="stylesheet" href="../../css/output.css" />
+  <link rel="stylesheet" href="../../css/components/servidores.css" />
 
   <!-- Phosphor Icons -->
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
 </head>
 
-<body class="flex flex-row space-x-4 lg:space-x-8">
+<body class="flex min-h-dvh w-full bg-background font-mont text-foreground">
   <!-- Sidebar -->
   <div id="sidebar_container"></div>
-  <!-- Sidebar | Footer -->
 
-  <!-- Área Principal (Direita) -->
-  <main class="w-full min-h-dvh flex flex-col items-start justify-start pt-6 gap-6" id="nome_servidor">
-    <h2 class="text-3xl font-bold text-center w-full">Servidores</h2>
-
-    <div class="flex flex-col lg:flex-row gap-6 items-start w-full">
-      <div
-        class="bg-accent/20 w-full lg:w-1/3 h-fit flex flex-col items-start justify-start gap-4 p-5 lg:p-9 border-2 border-accent rounded-xl">
-        <h1 class="text-2xl font-bold">Cadastrar servidores</h1>
-
-        <form id="cadastro-servidor" onsubmit="cadastrar(event)" oninput="checkFormFields(this)"
-          class="w-full flex flex-col gap-2">
-          <div class="flex flex-col gap-1">
-            <label for="ipt-modelo" class="text-sm text-muted flex items-center gap-1.5">
-              <i class="ph ph-cpu text-base"></i>
-              <span>Modelo</span>
-            </label>
-            <input id="ipt-modelo" name="modelo" type="text" placeholder="Ex: PADR-S501-I980"
-              oninput="validateModel(this)" class="field-input" />
-            <p id="ipt-modelo-auth-message" class="hidden text-destructive-foreground text-xs mt-1"></p>
-          </div>
-
-          <div class="flex flex-col gap-1">
-            <label for="ipt-apelido" class="text-sm text-muted flex items-center gap-1.5">
-              <i class="ph ph-tag text-base"></i>
-              <span>Apelido</span>
-            </label>
-            <input id="ipt-apelido" name="apelido" type="text" placeholder="Ex: Hostname"
-              oninput="validateNickname(this)" class="field-input" />
-            <p id="ipt-apelido-auth-message" class="hidden text-destructive-foreground text-xs mt-1"></p>
-          </div>
-
-          <div class="flex flex-col gap-1">
-            <label for="ipt-endereco" class="text-sm text-muted flex items-center gap-1.5">
-              <i class="ph ph-network text-base"></i>
-              <span>Endereço MAC</span>
-            </label>
-            <input id="ipt-endereco" name="adress" type="text" maxlength="12" minlength="12"
-              placeholder="Ex: 112233445566" oninput="validateAdress(this)" class="field-input" />
-            <p id="ipt-endereco-auth-message" class="hidden text-destructive-foreground text-xs mt-1"></p>
-          </div>
-
-          <button id="register-submit" type="submit"
-            class="w-full h-10 flex items-center justify-center gap-1 not-disabled:hover:gap-2 bg-disabled rounded-md text-background font-bold transition-all not-disabled:hover:bg-accent/90 not-disabled:cursor-pointer mt-2"
-            disabled>
-            <span>Cadastrar Servidor</span>
-            <i class="ph ph-plus transition-all"></i>
-          </button>
-        </form>
+  <!-- Área Principal -->
+  <main class="flex min-w-0 flex-1 flex-col gap-5 p-4 md:p-6 lg:px-7">
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <div class="min-w-0">
+        <h1 class="font-mont text-3xl font-bold text-foreground">
+          Servidores
+        </h1>
+        <p id="contador-servidores" class="mt-1 text-sm text-muted">0 servidores cadastrados</p>
       </div>
 
-      <div
-        class="w-full lg:w-2/3 flex flex-col gap-4 max-h-200 overflow-y-auto scrollbar-thin scrollbar-thumb-muted scrollbar-track-transparent"
-        id="lista-servidores"></div>
-    </div>
+      <button type="button" onclick="abrirModalServidor()"
+        class="rounded-xl bg-accent px-4 py-3 text-sm font-bold text-background transition hover:brightness-110 sm:px-5">
+        Adicionar servidor +
+      </button>
+    </header>
+
+    <!-- Cards de estatísticas -->
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div class="srv-stat-card border-l-primary">
+        <div class="srv-stat-icon bg-primary/40 text-foreground">
+          <i class="ph ph-hard-drives" aria-hidden="true"></i>
+        </div>
+        <div class="min-w-0">
+          <strong id="stat-total-servidores" class="block text-3xl font-bold">0</strong>
+          <span class="font-mont text-base font-bold">Total de servidores</span>
+        </div>
+      </div>
+
+      <div class="srv-stat-card border-l-accent">
+        <div class="srv-stat-icon bg-accent text-background">
+          <i class="ph ph-list-magnifying-glass" aria-hidden="true"></i>
+        </div>
+        <div class="min-w-0">
+          <strong id="stat-exibidos-servidores" class="block text-3xl font-bold">0</strong>
+          <span class="font-mont text-base font-bold">Exibidos na busca</span>
+        </div>
+      </div>
+
+      <div class="srv-stat-card border-l-secondary">
+        <div class="srv-stat-icon bg-secondary/20 text-secondary">
+          <i class="ph ph-shield-check" aria-hidden="true"></i>
+        </div>
+        <div class="min-w-0">
+          <strong class="block text-3xl font-bold">Free Flow</strong>
+          <span class="font-mont text-base font-bold">Monitoramento passivo</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Conteúdo principal: layout 2 colunas -->
+    <section class="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <!-- Coluna esquerda: CTA/resumo -->
+      <aside class="w-full lg:w-1/3">
+        <div class="rounded-xl border border-secondary/20 bg-surface/85 p-5 lg:p-6">
+          <div class="mb-4 flex items-center gap-3">
+            <div class="grid h-12 w-12 place-items-center rounded-full bg-accent/15 text-2xl text-accent">
+              <i class="ph ph-plus-circle" aria-hidden="true"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold">Gerenciar servidores</h2>
+              <p class="text-sm text-muted">Cadastre e mantenha os servidores do pórtico.</p>
+            </div>
+          </div>
+
+          <p class="mb-5 text-sm leading-relaxed text-muted">
+            Registre servidores locais do pedágio Free Flow para acompanhar suas informações no painel. O cadastro e a
+            edição são feitos pelo formulário, sem alterar o fluxo atual da plataforma.
+          </p>
+
+          <button type="button" onclick="abrirModalServidor()"
+            class="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-bold text-background transition hover:brightness-110">
+            <i class="ph ph-plus" aria-hidden="true"></i>
+            <span>Cadastrar servidor</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Coluna direita: busca + tabela -->
+      <div class="min-w-0 w-full lg:w-2/3 rounded-2xl border border-secondary/20 bg-surface/55 p-4 md:p-5">
+        <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div class="relative min-w-0 flex-1">
+            <i class="ph ph-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true"></i>
+            <input id="busca-servidor" type="text" placeholder="Pesquisar por apelido, modelo ou MAC..."
+              oninput="aplicarBuscaServidores()" class="w-full !pl-11" aria-label="Pesquisar servidores" />
+          </div>
+          <button type="button" onclick="limparFiltrosServidores()" title="Limpar busca"
+            class="h-11 w-11 shrink-0 rounded-xl border border-secondary/20 bg-surface/85 text-muted transition hover:border-accent hover:text-foreground"
+            aria-label="Limpar busca">
+            <i class="ph ph-funnel-x text-xl" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="srv-table-wrap">
+          <table class="srv-table">
+            <thead>
+              <tr>
+                <th>Servidor</th>
+                <th>Modelo</th>
+                <th>Endereço MAC</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="lista-servidores">
+              <!-- Linhas renderizadas via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <!-- Modal Adicionar/Editar Servidor -->
+  <div id="modal-servidor" class="srv-modal" aria-hidden="true">
+    <div class="srv-modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-servidor-titulo">
+      <div class="mb-5 flex items-start justify-between gap-4">
+        <div>
+          <h2 id="modal-servidor-titulo" class="text-xl font-bold">Adicionar servidor</h2>
+          <p id="modal-servidor-descricao" class="mt-1 text-sm text-muted">Preencha os dados para cadastrar um novo servidor.</p>
+        </div>
+        <button type="button" onclick="fecharModalServidor()"
+          class="text-muted transition hover:text-foreground" aria-label="Fechar modal">
+          <i class="ph ph-x text-xl" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <form id="cadastro-servidor" onsubmit="cadastrar(event)" oninput="checkFormFields(this)" class="space-y-4">
+        <div class="flex flex-col gap-1">
+          <label for="ipt-modelo" class="text-sm text-muted flex items-center gap-1.5">
+            <i class="ph ph-cpu text-base" aria-hidden="true"></i>
+            <span>Modelo</span>
+          </label>
+          <input id="ipt-modelo" name="modelo" type="text" placeholder="Ex: PADR-S501-I980"
+            oninput="validateModel(this)" class="field-input" />
+          <p id="ipt-modelo-auth-message" class="hidden text-destructive-foreground text-xs mt-1"></p>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="ipt-apelido" class="text-sm text-muted flex items-center gap-1.5">
+            <i class="ph ph-tag text-base" aria-hidden="true"></i>
+            <span>Apelido</span>
+          </label>
+          <input id="ipt-apelido" name="apelido" type="text" placeholder="Ex: Hostname"
+            oninput="validateNickname(this)" class="field-input" />
+          <p id="ipt-apelido-auth-message" class="hidden text-destructive-foreground text-xs mt-1"></p>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="ipt-endereco" class="text-sm text-muted flex items-center gap-1.5">
+            <i class="ph ph-network text-base" aria-hidden="true"></i>
+            <span>Endereço MAC</span>
+          </label>
+          <input id="ipt-endereco" name="adress" type="text" maxlength="12" minlength="12"
+            placeholder="Ex: 112233445566" oninput="validateAdress(this)" class="field-input" />
+          <p id="ipt-endereco-auth-message" class="hidden text-destructive-foreground text-xs mt-1"></p>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" onclick="fecharModalServidor()"
+            class="rounded-lg bg-background px-4 py-3 text-sm font-semibold text-foreground transition hover:brightness-125">
+            Cancelar
+          </button>
+          <button id="register-submit" type="submit"
+            class="flex items-center justify-center gap-2 rounded-lg bg-disabled px-4 py-3 text-sm font-bold text-background transition-all not-disabled:cursor-pointer not-disabled:hover:brightness-110"
+            disabled>
+            <span>Cadastrar Servidor</span>
+            <i class="ph ph-check transition-all" aria-hidden="true"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="../../js/utils/storage.js"></script>
   <script src="../../js/utils/toast.js"></script>
   <script src="../../js/servidores.js"></script>
@@ -94,9 +211,11 @@
 
     submitBtn.disabled = hasErrors;
     if (hasErrors) {
-      submitBtn.classList.replace("bg-accent", "bg-disabled");
+      submitBtn.classList.remove("bg-accent");
+      submitBtn.classList.add("bg-disabled");
     } else {
-      submitBtn.classList.replace("bg-disabled", "bg-accent");
+      submitBtn.classList.remove("bg-disabled");
+      submitBtn.classList.add("bg-accent");
     }
   }
 </script>
